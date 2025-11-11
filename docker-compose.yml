@@ -1,0 +1,45 @@
+services:
+  archivebox:
+    image: archivebox/archivebox:latest
+    container_name: archivebox
+    user: "${PUID}:${PGID}"
+    ports: ["8000:8000"]
+    environment:
+      - ADMIN_USERNAME=${ADMIN_USERNAME}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - URL_ALLOWLIST=${URL_ALLOWLIST}
+      - SAVE_WGET=True
+      - SAVE_WGET_REQUISITES=True
+      - SAVE_WARC=True
+      - SAVE_SINGLEFILE=True
+      - SAVE_DOM=True
+      - SAVE_PDF=True
+      - SAVE_SCREENSHOT=True
+      - CHROME_USER_DATA_DIR=/data/chrome_insecure
+      - OUTPUT_PERMISSIONS=775
+      - PUBLIC_INDEX=True
+      - PUBLIC_SNAPSHOTS=True
+      - PLAYWRIGHT_BROWSERS_PATH=/data/.cache/ms-playwright
+      - PIP_CACHE_DIR=/data/.cache/pip
+      - NPM_CONFIG_CACHE=/data/.npm-cache
+    volumes:
+      - ./abx_data:/data
+    command: ["server", "0.0.0.0:8000"]
+
+  # Опционально: noVNC, чтобы открыть встроенный Chromium и залогиниться,
+  # профиль сохранится в ./data/personas/Default/chrome_profile
+  novnc:
+    image: theasp/novnc:latest
+    container_name: archivebox_novnc
+    environment:
+      - DISPLAY_WIDTH=1920
+      - DISPLAY_HEIGHT=1080
+      - RUN_XTERM=no
+    ports:
+      - "8080:8080"   # откройте http://localhost:8080/vnc.html
+    # Свяжем virtual display с ArchiveBox Chromium
+    # (ArchiveBox увидит DISPLAY=novnc:0.0 через переменные окружения)
+    networks:
+      - default
